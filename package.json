@@ -1,0 +1,45 @@
+{
+  "name": "bilibili-tv",
+  "version": "0.8.4",
+  "private": true,
+  "scripts": {
+    "build": "react-native build-vega --build-type Release --target armv7",
+    "test": "node --test cast/*.test.js src/media/*.test.js",
+    "prepare-player": "node tools/prepare-player.cjs",
+    "prebuild": "node tools/package-notices.cjs"
+  },
+  "dependencies": {
+    "@amazon-devices/react-native-async-storage__async-storage": "2.1.9000000000-rn-83",
+    "@amazon-devices/react-native-cookies__cookies": "1.1.9000000003",
+    "@amazon-devices/react-native-kepler": "4.0.2",
+    "@amazon-devices/react-native-svg": "3.0.9000000002",
+    "@amazon-devices/react-native-w3cmedia": "2.3.4-rn-83",
+    "@xmldom/xmldom": "^0.8.13",
+    "base-64": "^1.0.0",
+    "buffer": "^6.0.3",
+    "events": "^3.3.0",
+    "mp4box": "0.5.4",
+    "pako": "^2.1.0",
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.0",
+    "react-native": "0.83.0"
+  },
+  "devDependencies": {
+    "@amazon-devices/kepler-cli-platform": "0.22.13-rn-83.3",
+    "@amazon-devices/kepler-module-resolver-preset": "^0.1.15",
+    "@amazon-devices/keplerscript-commonmodules": "^1.0.0",
+    "@babel/core": "^7.25.0",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "20.0.2",
+    "@react-native/babel-preset": "0.83.0",
+    "@react-native/metro-config": "0.83.0",
+    "babel-plugin-module-resolver": "^5.0.2"
+  },
+  "kepler": {
+    "projectType": "application",
+    "appName": "BilibiliTV",
+    "targets": [
+      "tv"
+    ]
+  }
+}

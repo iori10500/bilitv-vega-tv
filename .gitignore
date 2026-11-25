@@ -1,0 +1,15 @@
+node_modules/
+build/
+CMakeUserPresets.json
+buildinfo.json
+src/media/polyfills/
+src/media/shaka.js
+assets/raw/Dependency-notices.txt
+*.vpkg
+*.log
+.env*
+*.p12
+*.pem
+*.keystore
+.watchman-cookie*
+.DS_Store

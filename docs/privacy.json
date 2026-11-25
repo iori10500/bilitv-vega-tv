@@ -1,0 +1,32 @@
+{
+  "zh": {
+    "title": "隐私说明",
+    "sections": [
+      ["浏览与播放", "电视向哔哩哔哩及其内容分发服务请求目录、搜索建议、封面、直播、弹幕、字幕和视频。服务方可以收到 IP 地址、请求时间、搜索词和视频标识。登录后，请求可能关联到你的哔哩哔哩账号。"],
+      ["账号和电视本地记录", "你可以用访客模式浏览。扫码登录由哔哩哔哩处理，电视通过应用私有 Cookie 保存会话。旧版保存的会话可能仍在应用私有存储中。电视还会保存搜索历史、显示偏好，以及每个用户最多 60 条继续观看记录。你主动进行的账号操作会发送给哔哩哔哩。"],
+      ["同一局域网的设备", "投屏默认在应用位于前台时开启。同一网络上的设备可发现接收端的地址、名称及持久化随机标识，发送媒体地址、标题和控制指令，并读取播放状态。匹配原视频时可能使用观看记录，或在你选择查找后向哔哩哔哩发送标题。可在「投屏」页关闭接收。"],
+      ["可选字幕翻译", "字幕翻译默认关闭。选用非中文界面并启用翻译时，电视会把当前字幕片段（每次最多 1,000 个字符）和目标语言发送给 Google 翻译。可在设置中关闭。"],
+      ["删除和联系", "在账号管理中退出可清除电视上的登录凭据。清除系统中的应用数据可移除本地历史和设置。上游账号与其服务器记录由哔哩哔哩管理。应用没有开发者运营的分析或广告服务。可通过本应用发布页面提供的开发者联系渠道反馈隐私问题。"]
+    ]
+  },
+  "en": {
+    "title": "Privacy notice",
+    "sections": [
+      ["Browsing and playback", "The TV contacts Bilibili and its delivery services for catalog entries, search suggestions, images, streams, comments and captions. Those services can receive your IP address, request time, search terms and video identifiers. Signed-in requests can be linked to your Bilibili account."],
+      ["Account and local records", "Guest browsing is available. Bilibili handles QR sign-in. The TV keeps the session in an app-private cookie jar. Older installations may also have a legacy session in private app storage. The TV stores search history, display settings and up to 60 local resume entries per user. Account actions you choose are sent to Bilibili."],
+      ["Local network", "While the app is in the foreground, the cast receiver is enabled by default. Devices on your network can discover its address, name and persistent random identifier, send media URLs, titles and playback commands, and read playback state. Identifying the original video can use viewing history or send the title to Bilibili when you choose a lookup. Turn the receiver off on the Cast screen."],
+      ["Optional caption translation", "Translation is off by default. With a non-Chinese interface language and translation enabled, the TV sends the current caption segment (up to 1,000 characters per request) and the target language to Google Translate. Turn translation off in Settings."],
+      ["Removal and contact", "Signing out in account management clears the TV session. Clearing the app's data in system settings removes local history and preferences. Bilibili manages its account and server-side records. The app has no developer-operated analytics or advertising service. Use the developer contact channel on the app's distribution page for privacy questions."]
+    ]
+  },
+  "es": {
+    "title": "Aviso de privacidad",
+    "sections": [
+      ["Exploración y reproducción", "El televisor solicita a Bilibili y a sus servicios de distribución el catálogo, las sugerencias, las imágenes, los vídeos, los comentarios y los subtítulos. Pueden recibir tu dirección IP, la hora, los términos de búsqueda y los identificadores de vídeo. Si inicias sesión, las solicitudes pueden asociarse con tu cuenta."],
+      ["Cuenta y datos locales", "Puedes explorar como visitante. Bilibili gestiona el acceso por código QR. La aplicación almacena la sesión en cookies privadas y, en instalaciones antiguas, puede conservarla en su almacenamiento privado. Guarda búsquedas, preferencias y hasta 60 entradas de reproducción por usuario. Las acciones que elijas para tu cuenta se envían a Bilibili."],
+      ["Red local", "La recepción está activada inicialmente cuando la aplicación está en primer plano. Los equipos de la misma red pueden descubrir su dirección, nombre e identificador aleatorio persistente, enviar direcciones de vídeo, títulos y comandos, y consultar el estado. La búsqueda del vídeo original puede usar el historial o enviar el título a Bilibili si lo solicitas. Puedes desactivar el receptor desde la pantalla de transmisión."],
+      ["Traducción opcional", "La traducción está desactivada inicialmente. Si eliges un idioma distinto del chino y activas la traducción, el televisor envía el fragmento actual, de hasta 1.000 caracteres, y el idioma de destino a Google Translate. Puedes desactivarla en los ajustes."],
+      ["Borrado y contacto", "Cerrar sesión borra las credenciales del televisor. Borrar los datos de la aplicación elimina el historial y las preferencias locales. Bilibili administra la cuenta y los registros de sus servidores. La aplicación no cuenta con servicios de publicidad o analítica operados por el desarrollador. Puedes utilizar el contacto de la ficha de distribución para dudas sobre privacidad."]
+    ]
+  }
+}
