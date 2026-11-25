@@ -65,6 +65,6 @@ export default function MaskedComments({uri,rows,width,height,size}){
   const frame=useMemo(()=>{try{return vector(uri);}catch{return null;}},[uri]);
   return <Svg width={width} height={height} pointerEvents="none" style={{position:'absolute',left:0,top:0}}>
     {frame&&<Defs><Mask id="person" x="0" y="0" width={width} height={height} maskUnits="userSpaceOnUse"><Svg x={0} y={0} width={width} height={height} viewBox={frame.box} preserveAspectRatio="xMidYMid meet"><G fill="white">{frame.children}</G></Svg></Mask></Defs>}
-    <G mask={frame?'url(#person)':undefined}>{rows.map(v=><SvgText key={v.key} x={v.x} y={v.y+size} fill={v.color} fontSize={size} stroke="#171717" strokeWidth={0.5}>{v.text}</SvgText>)}</G>
+    <G mask={frame?'url(#person)':undefined}>{rows.map(v=><SvgText key={v.key} x={v.x} textAnchor={v.fixed?'middle':'start'} y={v.y+size} fill={v.color} fontSize={size} stroke="#171717" strokeWidth={0.5}>{v.text}</SvgText>)}</G>
   </Svg>;
 }

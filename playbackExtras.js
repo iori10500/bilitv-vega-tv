@@ -48,10 +48,7 @@ export function useExtras(item,time,total,prefs,preview){
     }
     return ()=>{live=false;c.abort();};
   },[subtitle,prefs.translation,prefs.lang]);
-  const window=6/prefs.speed;
-  const filters=prefs.filter.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
-  const visible=range(lines,time,'time',window).filter(v=>[1,4,5,6].includes(v.mode)&&!filters.some(w=>v.text.includes(w))).slice(-prefs.density);
-  return {mask:meta?.dm_mask,tracks,track,setTrack,subtitle:translated||subtitle,visible,shot,chapters:meta?.view_points||[],error:err,reload:()=>newAttempt(n=>n+1)};
+  return {mask:meta?.dm_mask,tracks,track,setTrack,subtitle:translated||subtitle,lines,shot,chapters:meta?.view_points||[],error:err,reload:()=>newAttempt(n=>n+1)};
 }
 function range(rows,t,field,window){
   let l=0,h=rows.length;

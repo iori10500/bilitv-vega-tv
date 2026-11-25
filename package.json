@@ -1,6 +1,6 @@
 {
   "name": "bilibili-tv",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "private": true,
   "scripts": {
     "build": "react-native build-vega --build-type Release --target armv7",

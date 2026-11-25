@@ -68,6 +68,14 @@ export default function Player({item,close,s,play,scope='guest'}) {
   const extra=useExtras(details,time,total,prefs,preview);
   const mask=useMask(extra.mask,prefs.mask&&prefs.danmaku,ref);
   const chat=useLiveChat(details.roomId,prefs.danmaku||menu==='chat');
+  const commentTime=React.useCallback(()=>{
+    if(!ready.current)return 0;
+    const time=ref.current?.currentTime;
+    if(!Number.isFinite(time))return lastTime.current;
+    let offset=0;
+    for(let i=0;i<part.current;i++)offset+=parts.current[i].seconds;
+    return offset+time;
+  },[]);
   const hide=useRef(null),isPaused=useRef(false),press=useRef(null);
   function show() { setVisible(true);clearTimeout(hide.current);if (!isPaused.current) hide.current=setTimeout(()=>setVisible(false),4500); }
   function fail(m) { clearTimeout(hide.current);setBroken(true);setVisible(true);setMessage(m); }
@@ -263,7 +271,7 @@ export default function Player({item,close,s,play,scope='guest'}) {
     <KeplerVideoSurfaceView style={{position:'absolute',top:0,left:0,width:'100%',height:'100%'}} scalingmode="fit"
       onSurfaceViewCreated={h=>{surface.current=h;if(ready.current){ref.current?.setSurfaceHandle(h);console.info('BiliTV2 native surface attached');}}}
       onSurfaceViewDestroyed={h=>{surface.current=null;if(ready.current)ref.current?.clearSurfaceHandle(h);}}/>
-    <Overlay mask={mask} s={s} prefs={prefs} extra={extra} live={details.roomId?chat.messages.filter(m=>Date.now()-m.time<7000).slice(-prefs.density):null} time={time} total={total} preview={preview} menu={menu}/>
+    <Overlay mask={mask} s={s} prefs={prefs} extra={extra} live={details.roomId?chat.messages:null} readTime={commentTime} total={total} preview={preview} menu={menu}/>
     {!broken && !menu && <Pressable focusable hasTVPreferredFocus onPress={commitPreview} style={{flex:1}} accessibilityLabel="播放或暂停"/>}
     {(visible||broken||preview!==null) && !menu && <View pointerEvents={broken?'auto':'none'} style={{position:'absolute',bottom:0,left:0,right:0,backgroundColor:'rgba(12,16,22,0.88)',paddingHorizontal:76*s,paddingVertical:32*s}}>
       <Text numberOfLines={1} style={{...txt,fontWeight:'bold',fontSize:36*s}}>{details.title||item.id}</Text>
