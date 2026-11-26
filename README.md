@@ -20,7 +20,7 @@
 npm ci
 npm run prepare-player -- /path/to/shaka-rel
 npm test
-npm run build -- --build-number 3 --build-version 0.8.6
+npm run build -- --build-number 4 --build-version 0.8.6
 "$KEPLER_SDK_PATH/bin/tools/vpt" validate --validate-third-party build/armv7-release/bilibili-tv_armv7.vpkg
 ```
 
