@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Text,Display} from './presentation';
+import {Text,Display,useMessage,statusMessage,qualityLabel} from './presentation';
 import {useExtras} from './playbackExtras';
 import Overlay from './Overlay';
 import {useMask} from './MaskedComments';
@@ -17,10 +17,11 @@ function deadline(promise,ms,label){
   return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
 }
 const {pixels,displaySize,biliMedia,namedQuality,canFindCastQuality}=require('./src/media/quality');
-function bufferLabel(v){
-  try{const ranges=v?.buffered;if(!ranges?.length)return '';for(let i=0;i<ranges.length;i++){if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=v.currentTime)return '已缓冲 '+Math.round(ranges.end(i)-v.currentTime)+' 秒';}}catch{return '';}return '';
+function bufferLabel(v,t){
+  try{const ranges=v?.buffered;if(!ranges?.length)return '';for(let i=0;i<ranges.length;i++){if(ranges.start(i)<=v.currentTime&&ranges.end(i)>=v.currentTime)return t('已缓冲 {n} 秒').replace('{n}',Math.round(ranges.end(i)-v.currentTime));}}catch{return '';}return '';
 }
 export default function Player({item,close,s,play,scope='guest'}) {
+  const t=useMessage();
   const [menu,setMenu]=useState(''),[quality,setQuality]=useState(0),[available,setAvailable]=useState([]),[format,setFormat]=useState(''),[details,setDetails]=useState(item),[preview,setPreview]=useState(null);
   const compatAudio=useRef(false),lastSource=useRef(null);
   const context=useRef({}),resumeAt=useRef(item.startAt),detail=useRef(item),lastTime=useRef(0),forceMP4=useRef(false),attempts=useRef(0),hlsHosts=useRef([]),speed=useRef(1);
@@ -272,18 +273,18 @@ export default function Player({item,close,s,play,scope='guest'}) {
       onSurfaceViewCreated={h=>{surface.current=h;if(ready.current){ref.current?.setSurfaceHandle(h);console.info('BiliTV2 native surface attached');}}}
       onSurfaceViewDestroyed={h=>{surface.current=null;if(ready.current)ref.current?.clearSurfaceHandle(h);}}/>
     <Overlay mask={mask} s={s} prefs={prefs} extra={extra} live={details.roomId?chat.messages:null} readTime={commentTime} total={total} preview={preview} menu={menu}/>
-    {!broken && !menu && <Pressable focusable hasTVPreferredFocus onPress={commitPreview} style={{flex:1}} accessibilityLabel="播放或暂停"/>}
+    {!broken && !menu && <Pressable focusable hasTVPreferredFocus onPress={commitPreview} style={{flex:1}} accessibilityLabel={t('播放或暂停')}/>}
     {(visible||broken||preview!==null) && !menu && <View pointerEvents={broken?'auto':'none'} style={{position:'absolute',bottom:0,left:0,right:0,backgroundColor:'rgba(12,16,22,0.88)',paddingHorizontal:76*s,paddingVertical:32*s}}>
-      <Text numberOfLines={1} style={{...txt,fontWeight:'bold',fontSize:36*s}}>{details.title||item.id}</Text>
-      {!broken && format?<Text style={{...txt,color:C.pink}}>当前画质　{currentQuality}</Text>:null}
+      <Text literal numberOfLines={1} style={{...txt,fontWeight:'bold',fontSize:36*s}}>{details.title||item.id}</Text>
+      {!broken && format?<Text style={{...txt,color:C.pink}}>{t('当前画质')}　{qualityLabel(currentQuality,prefs.lang)}</Text>:null}
       {Boolean(total) && <View style={{height:5*s,marginVertical:14*s,backgroundColor:'#637080'}}><View style={{height:'100%',backgroundColor:C.pink,width:Math.min(100,100*time/total)+'%'}}/></View>}
-      <Text style={txt}>{preview!==null?'跳转到 '+clock(preview)+'     确定跳转 · 返回取消':message || ((paused?'已暂停':'播放中')+'   '+clock(time)+' / '+clock(total)+'     ◀ ▶ 预览进度　上下 打开控制栏')}</Text>
+      <Text style={txt}>{preview!==null?t('跳转到')+' '+clock(preview)+'     '+t('确定跳转 · 返回取消'):statusMessage(message,prefs.lang) || (t(paused?'已暂停':'播放中')+'   '+clock(time)+' / '+clock(total)+'     '+t('◀ ▶ 预览进度　上下 打开控制栏'))}</Text>
       {broken && <View style={{flexDirection:'row',marginTop:16*s}}><Button scale={s} preferred onPress={()=>setRetry(a=>a+1)}>重试</Button><Button scale={s} onPress={close}>返回</Button></View>}
     </View>}
     {!!menu&&<View style={{position:'absolute',bottom:0,left:0,right:0,maxHeight:'73%',padding:34*s,backgroundColor:'rgba(18,20,31,0.96)'}}>
-      <Text numberOfLines={1} style={{...txt,fontSize:35*s,fontWeight:'700'}}>{details.title}</Text>
-      <Text style={{...txt,color:C.muted,marginVertical:9*s}}>当前画质　{currentQuality}　·　{format||'正在识别片源'}　{clock(time)} / {clock(total)}　{bufferLabel(ref.current)}</Text>
-      {menu==='quality' && <Text style={{...txt,color:C.muted,marginBottom:18*s}}>{qualityNote || (hasManifestChoices?'可选择自动调整，或固定一个档位。':choices.length?'可选择本次片源提供的画质。':format?(item.directUrl?'手机只发来一档画质，也可在手机的投屏菜单尝试切换。':'当前片源只有一档画质。'):'正在读取片源…')}</Text>}
+      <Text literal numberOfLines={1} style={{...txt,fontSize:35*s,fontWeight:'700'}}>{details.title}</Text>
+      <Text style={{...txt,color:C.muted,marginVertical:9*s}}>{t('当前画质')}　{qualityLabel(currentQuality,prefs.lang)}　·　{format||'正在识别片源'}　{clock(time)} / {clock(total)}　{bufferLabel(ref.current,t)}</Text>
+      {menu==='quality' && <Text style={{...txt,color:C.muted,marginBottom:18*s}}>{statusMessage(qualityNote,prefs.lang) || (hasManifestChoices?'可选择自动调整，或固定一个档位。':choices.length?'可选择本次片源提供的画质。':format?(item.directUrl?'手机只发来一档画质，也可在手机的投屏菜单尝试切换。':'当前片源只有一档画质。'):'正在读取片源…')}</Text>}
       <ScrollView><View style={{flexDirection:'row',flexWrap:'wrap',gap:12*s}}>
       {menu==='main'?[
         [paused?'继续播放':'暂停',()=>{toggle();setMenu('');}],['画质',openQuality],['倍速',()=>setMenu('speed')],...(lastSource.current?.dash?[['音轨',()=>setMenu('audio')]]:[]),
@@ -293,24 +294,24 @@ export default function Player({item,close,s,play,scope='guest'}) {
         ...(details.episodes?.length?[['选集',()=>setMenu('episodes')]]:[]),['返回视频',()=>setMenu('')]
       ].map(([name,action],i)=><Button key={name} preferred={!i} scale={s} onPress={action}>{name}</Button>):
       menu==='quality'?<>
-        {hasManifestChoices && [{key:'auto',label:'自动调整'},...variants.choices].map(({key,label},i)=><Button key={key} preferred={!i} scale={s} onPress={()=>{try{selectVariant.current(key);setMenu('');show();}catch(e){setQualityNote(e.message);}}}>{variants.selected===key?'✓ ':''}{label}</Button>)}
+        {hasManifestChoices && [{key:'auto',label:'自动调整'},...variants.choices].map(({key,label},i)=><Button key={key} preferred={!i} scale={s} onPress={()=>{try{selectVariant.current(key);setMenu('');show();}catch(e){setQualityNote(e.message);}}}>{variants.selected===key?'✓ ':''}{qualityLabel(label,prefs.lang)}</Button>)}
         {choices.length>0 && <>
           {item.directUrl?<Button preferred scale={s} onPress={()=>{if(alternate.current)chooseBili(0,null);else {setMenu('');show();}}}>{!alternate.current?'✓ ':''}手机原始画质</Button>:
           <Button preferred scale={s} onPress={()=>chooseBili(0,null)}>{!quality?'✓ ':''}自动最高可用</Button>}
-          {choices.map(({q,label})=><Button key={q} scale={s} onPress={()=>chooseBili(q,item.directUrl?lookup?.info:null)}>{quality===q&&(!item.directUrl||alternate.current)?'✓ ':''}{label}</Button>)}
+          {choices.map(({q,label})=><Button key={q} scale={s} onPress={()=>chooseBili(q,item.directUrl?lookup?.info:null)}>{quality===q&&(!item.directUrl||alternate.current)?'✓ ':''}{qualityLabel(label,prefs.lang)}</Button>)}
         </>}
-        {canLookup&&!lookup&&(manualBv?<><TextInput hasTVPreferredFocus autoCapitalize="none" autoCorrect={false} value={bvText} onChangeText={setBvText} onSubmitEditing={()=>findQualities(true)} maxLength={240} placeholder="BV 号或视频链接" placeholderTextColor={C.muted} style={{width:470*s,padding:12*s,fontSize:25*s,backgroundColor:C.panel,color:C.text}}/><Button scale={s} onPress={()=>findQualities(true)}>确认片源</Button></>:<>
+        {canLookup&&!lookup&&(manualBv?<><TextInput hasTVPreferredFocus autoCapitalize="none" autoCorrect={false} value={bvText} onChangeText={setBvText} onSubmitEditing={()=>findQualities(true)} maxLength={240} placeholder={t('BV 号或视频链接')} placeholderTextColor={C.muted} style={{width:470*s,padding:12*s,fontSize:25*s,backgroundColor:C.panel,color:C.text}}/><Button scale={s} onPress={()=>findQualities(true)}>确认片源</Button></>:<>
           <Button preferred scale={s} onPress={()=>findQualities()}>查找这条视频的其他画质</Button>
           <Button scale={s} onPress={()=>{setManualBv(true);setQualityNote('输入手机上这条视频的 BV 号，电视将核对是否为同一片源。');}}>输入 BV 号</Button>
         </>)}
         <Button preferred={!hasManifestChoices&&!choices.length&&!canLookup} scale={s} onPress={()=>{setMenu('');show();}}>返回视频</Button>
       </>:
       menu==='audio'?[['自动最高可用',false],['AAC',true]].map(([name,aac],i)=><Button key={name} preferred={!i} scale={s} onPress={()=>change('aac',aac).then(()=>{compatAudio.current=aac;refreshAt(quality);}).catch(e=>fail(e.message))}>{name}</Button>):
-      menu==='chat'?<View><Text style={txt}>{chat.state}</Text>{chat.messages.slice(-12).map(m=><Text key={m.id} style={txt}>{m.user}　{m.text}</Text>)}<Button preferred scale={s} onPress={()=>setMenu('')}>返回视频</Button></View>:
-      menu==='subtitles'?<><Button preferred scale={s} onPress={()=>{extra.setTrack('');change('subLang','').catch(e=>fail(e.message));setMenu('');}}>关闭字幕</Button>{extra.tracks.map(tr=><Button key={tr.lan} scale={s} onPress={()=>{extra.setTrack(tr.lan);change('subLang',tr.lan).catch(e=>fail(e.message));setMenu('');}}>{tr.lan_doc||tr.lan}</Button>)}{!extra.tracks.length&&<Text style={txt}>{extra.error||'片源未提供字幕'}</Text>}</>:
-      menu==='chapters'?extra.chapters.map((ch,i)=><Button key={i} scale={s} preferred={!i} onPress={()=>{seek(ch.from,true);setMenu('');}}>{clock(ch.from)} · {ch.content||ch.title}</Button>):
+      menu==='chat'?<View><Text style={txt}>{chat.state}</Text>{chat.messages.slice(-12).map(m=><Text literal key={m.id} style={txt}>{m.user}　{m.text}</Text>)}<Button preferred scale={s} onPress={()=>setMenu('')}>返回视频</Button></View>:
+      menu==='subtitles'?<><Button preferred scale={s} onPress={()=>{extra.setTrack('');change('subLang','').catch(e=>fail(e.message));setMenu('');}}>关闭字幕</Button>{extra.tracks.map(tr=><Button literal key={tr.lan} scale={s} onPress={()=>{extra.setTrack(tr.lan);change('subLang',tr.lan).catch(e=>fail(e.message));setMenu('');}}>{tr.lan_doc||tr.lan}</Button>)}{!extra.tracks.length&&<Text style={txt}>{extra.error||'片源未提供字幕'}</Text>}</>:
+      menu==='chapters'?extra.chapters.map((ch,i)=><Button literal key={i} scale={s} preferred={!i} onPress={()=>{seek(ch.from,true);setMenu('');}}>{clock(ch.from)} · {ch.content||ch.title}</Button>):
       menu==='speed'?[0.75,1,1.25,1.5,2].map((rate,i)=><Button key={rate} preferred={!i} scale={s} onPress={()=>{if(ref.current){ref.current.playbackRate=rate;speed.current=rate;}setMenu('');}}>{rate}×</Button>):
-      details.episodes?.map((ep,i)=><Button key={ep.cid||ep.epid} preferred={!i} scale={s} onPress={()=>play({...ep,startAt:0})}>{i+1} · {ep.title}</Button>)}
+      details.episodes?.map((ep,i)=><Button literal key={ep.cid||ep.epid} preferred={!i} scale={s} onPress={()=>play({...ep,startAt:0})}>{i+1} · {ep.title}</Button>)}
       </View></ScrollView>
     </View>}
   </View>;

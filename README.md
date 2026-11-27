@@ -4,6 +4,7 @@
 
 ## 在电视上使用
 
+- 界面默认跟随 Fire TV 的系统语言。可在「设置 → 界面语言」选择跟随电视、中文、English 或 Español。未支持的系统语言显示英文，已有的手动语言选择会保留。
 - 打开应用即可用访客身份浏览热门与搜索。关注动态、账号收藏和稍后再看等栏目需要在「管理账号」扫码登录。
 - 投屏时保持应用在前台，在手机投屏列表里选择「BiliTV · Fire TV」。这是普通局域网接收器入口。对端是否提供画质控制取决于投屏应用和片源。
 - 播放中按遥控器方向键调出控制栏，进入「画质」。播放器显示实际帧尺寸。多档流可以直接选择；手机只送来一个视频地址时，可以查找匹配的原视频或输入 BV 号，再选当前账号与视频可用的档位。
@@ -20,7 +21,7 @@
 npm ci
 npm run prepare-player -- /path/to/shaka-rel
 npm test
-npm run build -- --build-number 4 --build-version 0.8.6
+npm run build -- --build-number 5 --build-version 0.8.7
 "$KEPLER_SDK_PATH/bin/tools/vpt" validate --validate-third-party build/armv7-release/bilibili-tv_armv7.vpkg
 ```
 

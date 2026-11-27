@@ -4,7 +4,7 @@ schema-version = 1
 id = "com.iori.bilibilitv"
 title = "BiliTV Community"
 icon = "@image/bilitv-community.png"
-version = "0.8.6"
+version = "0.8.7"
 
 [os.version]
 min = "2.0"

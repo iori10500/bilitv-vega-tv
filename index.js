@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Text,Display,defaults} from './presentation';
-import {AppRegistry,BackHandler,Linking,View,useWindowDimensions} from 'react-native';
+import {AppRegistry,AppState,BackHandler,I18nManager,Linking,View,useWindowDimensions} from 'react-native';
+import {displayLanguage} from './src/i18n/language';
 import {name} from './app.json';
 import {account,restoreSession} from './api';
 import {Button,C} from './controls';
@@ -55,15 +56,25 @@ function App(){
   return <Library s={s} view={view} setView={setView} scope={scope} play={play} open={setRoute} cache={cache} cols={cols} openMenu={v=>{setItem(v);setRoute('menu');}}/>;
 }
 function Root(){
-  const [prefs,setPrefs]=useState(defaults);
+  const [prefs,setPrefs]=useState(null);
+  const [locale,setLocale]=useState(()=>I18nManager.getSystemLocale());
+  useEffect(()=>{
+    const refresh=()=>setLocale(I18nManager.getSystemLocale());
+    const setting=I18nManager.addEventListener(I18nManager.SettingEventName.Locale,refresh);
+    const foreground=AppState.addEventListener('change',state=>{if(state==='active')refresh();});
+    refresh();
+    return ()=>{setting?.remove();foreground.remove();};
+  },[]);
   const ref=useRef(defaults);
-  useEffect(()=>{let active=true;readSetting('display',{}).then(v=>{if(active){ref.current={...defaults,...v};setPrefs(ref.current);}}).catch(()=>console.info('BiliTV settings unavailable'));return ()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;readSetting('display',{}).then(v=>{if(active){ref.current={...defaults,...v};setPrefs(ref.current);}}).catch(e=>{console.warn('BiliTV display settings unavailable',e.message);if(active)setPrefs(ref.current);});return ()=>{active=false;};},[]);
   const writes=useRef(Promise.resolve());
   function change(key,value){
     const next={...ref.current,[key]:value};ref.current=next;setPrefs(next);
     writes.current=writes.current.catch(()=>{}).then(()=>saveSetting('display',next));
     return writes.current;
   }
-  return <Display.Provider value={{prefs,change}}><App/></Display.Provider>;
+  if(!prefs)return null;
+  const effective={...prefs,lang:displayLanguage(prefs.lang,locale)};
+  return <Display.Provider value={{prefs:effective,languagePreference:prefs.lang,change}}><App/></Display.Provider>;
 }
 AppRegistry.registerComponent(name,()=>Root);

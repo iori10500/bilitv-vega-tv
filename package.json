@@ -1,10 +1,10 @@
 {
   "name": "bilibili-tv",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "private": true,
   "scripts": {
     "build": "react-native build-vega --build-type Release --target armv7",
-    "test": "node --test cast/*.test.js src/media/*.test.js",
+    "test": "node --test cast/*.test.js src/media/*.test.js src/i18n/*.test.js",
     "prepare-player": "node tools/prepare-player.cjs",
     "prebuild": "node tools/package-notices.cjs"
   },
